@@ -109,7 +109,7 @@ export default function Waveform({ src, className = '' }) {
     const color = (name) => style.getPropertyValue(name).trim()
       || style.getPropertyValue('--text-dim').trim();
     const dim = color('--gray-b');
-    const green = color('--green-b');
+    const green = color('--text-b');
 
     const draw = () => {
       const width = canvas.clientWidth;
