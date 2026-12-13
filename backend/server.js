@@ -187,6 +187,7 @@ function trackRow(row) {
     plays: row.plays || 0,
     duration: row.duration || 0,
     comment_count: row.comment_count || 0,
+    created_at: row.created_at,
     cover: row.cover ? '/covers/' + encodeURIComponent(row.cover) : null,
     src: '/music/' + encodeURIComponent(row.filename)
   };
@@ -874,6 +875,26 @@ const server = http.createServer(async (req, res) => {
       `).all(user.id);
 
       send(res, 200, { playlists: rows.map(playlistRow) });
+      return;
+    }
+
+    // Public list of every playlist, used by the home feed.
+    if (req.method === 'GET' && url === '/api/playlists/public') {
+      const rows = db.prepare(`
+        SELECT pl.id, pl.name, pl.description, pl.cover, pl.created_at, u.username AS owner,
+          (SELECT COUNT(*) FROM playlist_tracks pt WHERE pt.playlist_id = pl.id) AS track_count
+        FROM playlists pl
+        JOIN users u ON u.id = pl.user_id
+        ORDER BY pl.id DESC
+      `).all();
+
+      send(res, 200, {
+        playlists: rows.map((row) => ({
+          ...playlistRow(row),
+          owner: row.owner,
+          created_at: row.created_at
+        }))
+      });
       return;
     }
 

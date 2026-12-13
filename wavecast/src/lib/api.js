@@ -60,6 +60,7 @@ export const api = {
 
   // Playlists
   playlists: () => request('/api/playlists'),
+  publicPlaylists: () => request('/api/playlists/public'),
   getPlaylist: (id) => request('/api/playlists/' + id),
   createPlaylist: (payload) => json('POST', '/api/playlists', payload),
   updatePlaylist: (id, payload) => json('PUT', '/api/playlists/' + id, payload),
